@@ -1,5 +1,7 @@
 /* ============================================================================
-   API — komunikasi cepat & tangguh ke Google Apps Script (REST JSON)
+   API v3.1.1 — Komunikasi Cepat & Diagnostik Jelas ke Google Apps Script
+   Patch Anti-Muter: deteksi offline, validasi URL, stop retry pada HTML/404,
+   dan pesan penyebab error yang spesifik.
    ============================================================================ */
 const _mem = {};
 const Store = {
@@ -12,28 +14,60 @@ class ApiError extends Error {
   constructor(code, message, data) { super(message); this.name = 'ApiError'; this.code = code; this.data = data || {}; }
 }
 class NetError extends Error {
-  constructor(message) { super(message); this.name = 'NetError'; this.code = 'NETWORK'; }
+  constructor(message, opts) {
+    super(message);
+    this.name = 'NetError';
+    this.code = (opts && opts.code) || 'NETWORK';
+    this.fatal = !!(opts && opts.fatal);
+    this.detail = (opts && opts.detail) || '';
+  }
 }
 
 const Api = {
   token: '',
   onAuthExpired: null,
 
-  getUrl() { return String(Store.get('simtu_gas_url') || (window.SIMTU_CONFIG && SIMTU_CONFIG.GAS_URL) || '').trim(); },
+  getCachedUrl() { return String(Store.get('simtu_gas_url') || '').trim(); },
+  getConfigUrl() { return String((window.SIMTU_CONFIG && window.SIMTU_CONFIG.GAS_URL) || '').trim(); },
+  getUrl() { return this.getCachedUrl() || this.getConfigUrl(); },
   setUrl(u) { Store.set('simtu_gas_url', String(u || '').trim()); },
+  resetUrl() { Store.del('simtu_gas_url'); Store.del('simtu_token', true); Store.del('simtu_token'); this.token = ''; },
   isValidUrl(u) { return /^https:\/\/script\.google\.com\/(macros\/s\/[\w-]+|a\/[^/]+\/macros\/s\/[\w-]+)\/exec\/?$/.test(String(u || '').trim()); },
 
+  /**
+   * Panggil endpoint Google Apps Script.
+   * opts: { retry: boolean, attempts: number, timeout: ms, onAttempt: fn(n, total) }
+   */
   async call(action, data, opts) {
     opts = opts || {};
     const url = this.getUrl();
-    if (!url) throw new NetError('URL server (Google Apps Script) belum diisi.');
+    if (!url) {
+      throw new NetError('URL server Google Apps Script belum diisi.', { code: 'NO_URL', fatal: true });
+    }
+    if (!this.isValidUrl(url)) {
+      throw new NetError('Format URL server tidak valid. Harus berakhiran /exec dari Google Apps Script.', {
+        code: 'INVALID_URL', fatal: true, detail: 'URL tersimpan: ' + url
+      });
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new NetError('Perangkat Anda sedang offline. Aktifkan internet lalu klik Coba Lagi.', {
+        code: 'OFFLINE', fatal: true
+      });
+    }
+
     const body = JSON.stringify(Object.assign({ action: action, token: this.token || '' }, data || {}));
-    const attempts = opts.retry ? 3 : 1;
+    const attempts = opts.attempts || (opts.retry ? 2 : 1);
+    const timeoutMs = opts.timeout || 25000;
     let lastErr = null;
+
     for (let i = 0; i < attempts; i++) {
+      if (typeof opts.onAttempt === 'function') {
+        try { opts.onAttempt(i + 1, attempts); } catch (e) {}
+      }
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), opts.timeout || 55000);
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
+        // WAJIB text/plain agar tidak memicu CORS preflight yang ditolak GAS
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -42,12 +76,33 @@ const Api = {
           signal: ctrl.signal
         });
         clearTimeout(timer);
+
         const text = await res.text();
         let json;
-        try { json = JSON.parse(text); }
-        catch (e) { throw new NetError('Server tidak membalas JSON. Pastikan deployment GAS diatur "Siapa saja (Anyone)", URL berakhiran /exec, dan sudah di-deploy versi baru.'); }
+        try {
+          json = JSON.parse(text);
+        } catch (parseErr) {
+          const lower = (text || '').toLowerCase();
+          if (lower.includes('accounts.google.com') || lower.includes('servicelogin') || lower.includes('sign in')) {
+            throw new NetError(
+              'Server Google Apps Script masih terkunci (meminta login Google). Buka Apps Script → Terapkan → Kelola penerapan → ubah "Yang memiliki akses" menjadi "Siapa saja (Anyone)".',
+              { code: 'GAS_AUTH_LOCKED', fatal: true, detail: 'HTTP ' + res.status }
+            );
+          }
+          if (res.status === 404 || lower.includes('page not found') || lower.includes('tidak ditemukan') || lower.includes('script function not found')) {
+            throw new NetError(
+              'URL Web App Google Apps Script tidak ditemukan atau belum di-deploy (HTTP ' + res.status + '). Pastikan URL berakhiran /exec sesuai deployment aktif.',
+              { code: 'GAS_NOT_FOUND', fatal: true, detail: 'HTTP ' + res.status }
+            );
+          }
+          throw new NetError(
+            'Server tidak membalas format JSON (HTTP ' + res.status + '). Pastikan Kode.gs sudah disimpan, di-deploy versi baru, dan akses diatur "Siapa saja".',
+            { code: 'NON_JSON', fatal: true, detail: text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140) }
+          );
+        }
+
         if (!json || json.success !== true) {
-          const err = new ApiError((json && json.code) || 'ERROR', (json && json.message) || 'Terjadi kesalahan.', json);
+          const err = new ApiError((json && json.code) || 'ERROR', (json && json.message) || 'Terjadi kesalahan pada server.', json);
           if (err.code === 'AUTH_REQUIRED' && typeof Api.onAuthExpired === 'function' && action !== 'login') Api.onAuthExpired(err);
           throw err;
         }
@@ -55,12 +110,22 @@ const Api = {
       } catch (err) {
         clearTimeout(timer);
         if (err instanceof ApiError) throw err;
-        lastErr = err instanceof NetError ? err : new NetError(
-          err && err.name === 'AbortError'
-            ? 'Server tidak merespons (waktu habis). Coba lagi.'
-            : 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.'
-        );
-        if (i < attempts - 1) await new Promise(r => setTimeout(r, 800 * Math.pow(2, i)));
+        if (err instanceof NetError && err.fatal) throw err;
+
+        if (err && err.name === 'AbortError') {
+          lastErr = new NetError(
+            'Server tidak merespons dalam ' + Math.round(timeoutMs / 1000) + ' detik (timeout). Pastikan jaringan stabil dan Google Apps Script aktif.',
+            { code: 'TIMEOUT' }
+          );
+        } else if (err instanceof NetError) {
+          lastErr = err;
+        } else {
+          lastErr = new NetError(
+            'Gagal terhubung ke server (CORS / Jaringan diblokir). Cek koneksi internet, pastikan URL /exec benar, dan akses Web App GAS disetel "Siapa saja (Anyone)".',
+            { code: 'FETCH_FAILED', detail: err && err.message ? err.message : '' }
+          );
+        }
+        if (i < attempts - 1) await new Promise(r => setTimeout(r, 700 * (i + 1)));
       }
     }
     throw lastErr;
