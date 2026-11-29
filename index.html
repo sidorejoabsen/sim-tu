@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="manifest" href="manifest.json" />
+  <title>SIM-TU UPTD Puskesmas v3.1 — Otomasi Naskah Dinas &amp; Tata Usaha</title>
+  <script>(function(){try{var t=localStorage.getItem('simtu_theme')||'auto';var d=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900 min-h-screen flex flex-col">
+
+  <!-- ==========================================================
+       GERBANG KEAMANAN: HUBUNG SERVER • MASUK • AKTIVASI (DEMO 7 HARI)
+       ========================================================== -->
+  <div id="login-gate" class="no-print gate-bg fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto" style="display:flex">
+    <div class="gate-card">
+      <div class="gate-head">
+        <button type="button" data-theme-toggle onclick="Theme.cycle()" class="icon-btn absolute right-3 top-3" aria-label="Ganti tema"></button>
+        <div id="login-logo-preview" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-lg mx-auto mb-3 overflow-hidden">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 mb-1">PORTAL TATA USAHA v3.1</span>
+        <h1 class="font-display font-extrabold text-xl tracking-tight" style="color:var(--text)">SIM-TU UPTD Puskesmas</h1>
+        <p class="text-xs mt-1" style="color:var(--muted)">16 Template Naskah &amp; SPJ BOK • Studio Kertas &amp; Logo • 1 Folder Drive</p>
+        <div class="mt-3 min-h-[24px]"><span id="gate-chip" class="pill" data-mode="demo"></span></div>
+      </div>
+
+      <div class="gate-body">
+        <div id="gate-loading" class="flex flex-col items-center gap-3 py-8 text-sm text-center" style="color:var(--muted)">
+          <div class="spinner"></div>
+          <div class="font-semibold">Menghubungi server Google Apps Script…</div>
+          <div class="text-[11px]">Memeriksa status lisensi dan koneksi folder Drive.</div>
+        </div>
+
+        <div id="gate-nourl" class="hidden space-y-3">
+          <div class="alert alert-info"><b>Server belum dihubungkan.</b> Tempelkan URL Web App Google Apps Script Anda (berakhiran <code>/exec</code>).</div>
+          <div>
+            <label class="field-label" for="gate-url-input">URL Web App (.../exec)</label>
+            <input id="gate-url-input" type="url" class="field mono" style="font-size:12px" placeholder="https://script.google.com/macros/s/AKfycb…/exec" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter'){Auth.saveUrl()}" />
+          </div>
+          <div id="gate-url-err" class="alert alert-error hidden">URL tidak valid. Harus berbentuk <code>https://script.google.com/macros/s/…/exec</code></div>
+          <button type="button" class="btn btn-primary w-full" onclick="Auth.saveUrl()">Simpan &amp; Hubungkan</button>
+        </div>
+
+        <div id="gate-error" class="hidden space-y-3">
+          <div class="alert alert-error" id="gate-error-text"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="btn btn-primary" onclick="Auth.boot()">🔄 Coba Lagi</button>
+            <button type="button" class="btn btn-ghost" onclick="Auth.changeUrl()">Ubah URL Server</button>
+          </div>
+        </div>
+
+        <div id="gate-main" class="hidden">
+          <div id="gate-demo-box" class="alert alert-info mb-4 hidden">
+            <div class="font-bold mb-1">🧪 Akun Demo 7 Hari</div>
+            <div id="gate-demo-cred" class="text-[13px] break-words"></div>
+            <div id="gate-demo-note" class="text-[11.5px] mt-1 opacity-90"></div>
+            <button type="button" onclick="Auth.fillDemo()" class="btn btn-amber mt-2.5 w-full">⚡ Isi Otomatis Akun Demo</button>
+          </div>
+
+          <div class="gate-tabs" role="tablist">
+            <button type="button" id="gate-tab-login" class="gate-tab is-active" role="tab" onclick="Auth.switchGateTab('login')">🔑 Masuk</button>
+            <button type="button" id="gate-tab-activate" class="gate-tab" role="tab" onclick="Auth.switchGateTab('activate')">🛡️ Aktivasi</button>
+          </div>
+
+          <form id="form-login" onsubmit="Auth.doLogin(event)" class="space-y-3" novalidate>
+            <div id="login-error-box" class="alert alert-error hidden" role="alert"></div>
+            <div>
+              <label class="field-label" for="login-username">Username</label>
+              <input id="login-username" class="field" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Masukkan username" />
+            </div>
+            <div>
+              <label class="field-label" for="login-password">Password</label>
+              <div class="relative">
+                <input id="login-password" type="password" class="field" style="padding-right:4.5rem" autocomplete="current-password" placeholder="Masukkan password" />
+                <button type="button" onclick="Auth.toggleShowPassword('login-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold" style="color:var(--muted)">Lihat</button>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-[12px] cursor-pointer" style="color:var(--muted)">
+              <input type="checkbox" id="login-remember" class="w-4 h-4 accent-emerald-600" /> Ingat saya di perangkat ini
+            </label>
+            <button id="btn-submit-login" type="submit" class="btn btn-primary w-full">
+              <span>Masuk ke Aplikasi SIM-TU</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+            </button>
+          </form>
+
+          <form id="form-activate" onsubmit="Auth.doActivate(event)" class="space-y-3 hidden" novalidate>
+            <p id="act-title" class="text-[13px] font-bold" style="color:var(--text)"></p>
+            <div id="act-secret-warn" class="alert alert-error hidden">Server belum siap menerima aktivasi: <code>LICENSE_SECRET</code> belum diatur di Script Properties.</div>
+            <div>
+              <label class="field-label" for="act-installid">Install ID aplikasi ini</label>
+              <div class="flex gap-2">
+                <input id="act-installid" class="field mono install-id" readonly />
+                <button type="button" class="btn btn-ghost shrink-0" onclick="Auth.copyInstallId()">Salin</button>
+              </div>
+              <a id="gate-wa-link" target="_blank" rel="noopener" class="btn btn-ghost w-full mt-2 text-[13px]">💬 Minta Kode via WhatsApp</a>
+            </div>
+            <div>
+              <label class="field-label" for="act-code">Kode Aktivasi</label>
+              <input id="act-code" class="field mono" style="letter-spacing:.04em" placeholder="SIMTU-XXXXXX-XXXXXX-XXXXXX-XXXXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" />
+            </div>
+            <div>
+              <label class="field-label" for="act-customer">Nama Instansi <span style="color:var(--muted);font-weight:500">(opsional)</span></label>
+              <input id="act-customer" class="field" placeholder="UPTD Puskesmas …" />
+            </div>
+            <div id="act-admin-fields" class="space-y-3 hidden">
+              <div class="alert alert-ok">Buat <b>akun Admin</b> setelah aktivasi. Akun demo otomatis dinonaktifkan.</div>
+              <div><label class="field-label" for="act-nama">Nama Admin</label><input id="act-nama" class="field" placeholder="Kasubbag Tata Usaha" autocomplete="name" /></div>
+              <div><label class="field-label" for="act-username">Username Admin</label><input id="act-username" class="field" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="mis. admin.pkm" /></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="field-label" for="act-password">Password (min. 8)</label><input id="act-password" type="password" class="field" autocomplete="new-password" /></div>
+                <div><label class="field-label" for="act-password2">Ulangi Password</label><input id="act-password2" type="password" class="field" autocomplete="new-password" /></div>
+              </div>
+            </div>
+            <label id="act-wipe-wrap" class="flex items-start gap-2 text-[12px] cursor-pointer" style="color:var(--muted)">
+              <input type="checkbox" id="act-wipe" class="w-4 h-4 mt-0.5 accent-emerald-600" />
+              <span>Hapus data contoh/demo (pegawai &amp; agenda) — mulai dari data kosong</span>
+            </label>
+            <div id="act-error-box" class="alert alert-error hidden" role="alert"></div>
+            <button id="btn-submit-activate" type="submit" class="btn btn-primary w-full">🛡️ Aktifkan Aplikasi</button>
+          </form>
+        </div>
+
+        <div class="pt-4 mt-4 border-t text-center text-[11px] font-semibold" style="border-color:var(--border);color:var(--muted)">
+          Lisensi resmi oleh <strong style="color:var(--brand-strong)">Arraihan Academy (SWK: 085279117325 / developwebapp11@gmail.com)</strong>
+          <div class="mt-1.5"><button type="button" class="underline font-semibold" onclick="Auth.changeUrl()" style="color:var(--muted)">Ubah URL server</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading-overlay" class="hidden no-print" role="status" aria-live="polite"><div class="spinner"></div><div id="loading-text">Memuat…</div></div>
+  <div id="css-warn" class="hidden alert alert-error no-print" style="position:fixed;left:12px;right:12px;bottom:76px;z-index:70">Gagal memuat Tailwind CSS dari CDN. Periksa koneksi internet lalu muat ulang halaman.</div>
+
+  <!-- ==========================================================
+       HEADER UTAMA
+       ========================================================== -->
+  <header class="no-print sticky top-0 z-30 app-header border-b shadow-sm">
+    <div class="max-w-[1640px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="nav-logo-box" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-sm sm:text-base tracking-tight leading-none truncate" style="color:var(--text)">SIM-TU Puskesmas <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 align-middle">v3.1</span></h1>
+            <button type="button" id="sync-badge" class="sync-badge hidden sm:inline-flex" data-state="idle" onclick="Cloud.badgeClick()"><span class="dot"></span><span id="sync-badge-text">Siap</span></button>
+          </div>
+          <p id="header-pkm-subtitle" class="text-[11px] truncate max-w-[155px] sm:max-w-md mt-0.5" style="color:var(--muted)"></p>
+        </div>
+      </div>
+
+      <nav id="top-nav" class="hidden lg:flex items-center gap-1 p-1 rounded-xl border" style="background:var(--surface-2);border-color:var(--border)" aria-label="Menu utama">
+        <button type="button" data-tab="editor" onclick="switchMainTab('editor')" id="tab-btn-editor" class="tab-nav-btn is-active px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">1. Generator Naskah</button>
+        <button type="button" data-tab="arsip" onclick="switchMainTab('arsip')" id="tab-btn-arsip" class="tab-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">2. Agenda &amp; Drive <span id="badge-arsip-count" class="ml-1 px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-[10px]">4</span></button>
+        <button type="button" data-tab="pegawai" onclick="switchMainTab('pegawai')" id="tab-btn-pegawai" class="tab-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">3. Pegawai <span id="badge-pegawai-count" class="ml-1 px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-[10px]">5</span></button>
+        <button type="button" data-tab="regulasi" onclick="switchMainTab('regulasi')" id="tab-btn-regulasi" class="tab-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">4. Regulasi</button>
+        <button type="button" data-tab="deploy" onclick="switchMainTab('deploy')" id="tab-btn-deploy" class="tab-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">5. Lisensi &amp; Drive <span class="tab-lic-dot hidden inline-block w-2 h-2 rounded-full bg-amber-500 align-middle ml-0.5"></span></button>
+      </nav>
+
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button type="button" id="sync-badge-mobile" class="sync-badge sm:hidden" data-state="idle" onclick="Cloud.badgeClick()" aria-label="Status simpan"><span class="dot"></span></button>
+        <button type="button" data-theme-toggle onclick="Theme.cycle()" class="icon-btn" aria-label="Ganti tema"></button>
+        <button type="button" onclick="openModal('modal-profil-pkm')" class="icon-btn" title="Logo Kabupaten, Logo Puskesmas, Kop &amp; Pejabat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+          <span class="hidden xl:inline">Kop &amp; Logo</span>
+        </button>
+        <button type="button" onclick="openShareModal()" class="icon-btn hidden min-[420px]:inline-flex" title="Kirim WA / Unduh Word">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
+          <span class="hidden xl:inline">Kirim</span>
+        </button>
+        <button type="button" onclick="triggerPrintDocument()" class="icon-btn primary" title="Cetak / Simpan PDF (Ctrl+P)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg>
+          <span class="hidden md:inline">Cetak / PDF</span>
+        </button>
+        <button type="button" onclick="Accounts.open()" class="icon-btn" title="Akun Saya">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+          <span id="user-chip-name" class="hidden 2xl:inline max-w-[100px] truncate"></span>
+        </button>
+        <button type="button" onclick="Auth.logout()" class="icon-btn danger" title="Keluar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div id="license-banner" class="license-banner no-print hidden" role="status"></div>
+
+  <!-- ==========================================================
+       AREA UTAMA APLIKASI
+       ========================================================== -->
+  <main id="app-shell" class="max-w-[1640px] w-full mx-auto px-3 sm:px-6 py-4 flex-1">
+
+    <!-- ==========================================
+         TAB 1: GENERATOR SURAT & STUDIO KERTAS
+         ========================================== -->
+    <section id="view-editor" class="block">
+      <!-- Pemilih 16 Template Naskah &amp; SPJ BOK -->
+      <div class="no-print mb-4 bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">16 Template Naskah</span>
+            <button type="button" data-doc-cat="ALL" onclick="filterDocCategory('ALL')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-sm">Semua (16)</button>
+            <button type="button" data-doc-cat="tugas" onclick="filterDocCategory('tugas')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">SPT &amp; SPPD</button>
+            <button type="button" data-doc-cat="spj" onclick="filterDocCategory('spj')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">SPJ BOK, Kwitansi &amp; Laporan</button>
+            <button type="button" data-doc-cat="akreditasi" onclick="filterDocCategory('akreditasi')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">SK &amp; SOP</button>
+            <button type="button" data-doc-cat="rapat" onclick="filterDocCategory('rapat')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Undangan, Daftar Hadir &amp; Notulen</button>
+            <button type="button" data-doc-cat="umum" onclick="filterDocCategory('umum')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Surat Umum, Disposisi &amp; BAST</button>
+            <button type="button" data-doc-cat="sdm" onclick="filterDocCategory('sdm')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">SKMT &amp; Cuti</button>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="text-xs font-semibold text-slate-600 shrink-0">Preset:</label>
+            <select id="preset-scenario-select" onchange="applyScenarioPreset(this.value)" class="w-full lg:w-64 text-xs bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 font-medium text-slate-700"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2" id="doc-type-buttons"></div>
+      </div>
+
+      <!-- Mobile/Tablet Switcher: Form Isian vs Pratinjau Kertas -->
+      <div class="no-print xl:hidden mb-3 p-1 bg-white rounded-2xl border border-slate-200 shadow-sm flex gap-1">
+        <button type="button" id="mob-ws-form" onclick="setMobileWorkspaceView('form')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm">📝 Form Isian Surat</button>
+        <button type="button" id="mob-ws-preview" onclick="setMobileWorkspaceView('preview')" class="flex-1 py-2 rounded-xl text-xs font-bold text-slate-600">📄 Pratinjau &amp; Studio Kertas</button>
+      </div>
+
+      <!-- Workspace 2 Kolom -->
+      <div id="main-workspace" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+        <!-- KOLOM KIRI: FORM ISIAN DINAMIS -->
+        <div id="form-column" class="no-print xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-slate-800 text-white flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 id="form-panel-title" class="font-display font-bold text-sm truncate">Isian Cepat: Surat Tugas (SPT)</h2>
+              <p class="text-[11px] text-slate-300 truncate">Perubahan langsung tampil di kertas kanan (Ctrl+S simpan)</p>
+            </div>
+            <button type="button" onclick="resetCurrentForm()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold shrink-0">Reset</button>
+          </div>
+
+          <div class="p-4 space-y-3.5 max-h-[76vh] overflow-y-auto text-xs" id="dynamic-form-container"></div>
+
+          <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap gap-2">
+            <button type="button" onclick="saveToAgenda()" id="btn-save-agenda-drive" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+              <span>💾 Simpan ke Agenda &amp; 1 Folder Google Drive</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: STUDIO TATA LETAK KERTAS + LIVE WYSIWYG PAPER -->
+        <div id="preview-column" class="xl:col-span-7 flex flex-col gap-3 min-w-0">
+
+          <!-- Toolbar Aksi & Format Cepat -->
+          <div class="no-print studio-bar shadow-sm space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" id="btn-toggle-studio" onclick="togglePageStudioPanel()" class="studio-chip active" title="Buka/Tutup Pengaturan Kertas, Huruf, Margin &amp; Logo">⚙️ Studio Kertas, Huruf, Margin &amp; Logo</button>
+                <div class="h-4 w-px bg-slate-200 mx-0.5"></div>
+                <button type="button" onclick="execEditorCmd('bold')" class="studio-chip font-bold" title="Tebal">B</button>
+                <button type="button" onclick="execEditorCmd('italic')" class="studio-chip italic" title="Miring">I</button>
+                <button type="button" onclick="execEditorCmd('underline')" class="studio-chip underline" title="Garis Bawah">U</button>
+                <button type="button" onclick="execEditorCmd('justifyLeft')" class="studio-chip" title="Rata Kiri">⬅</button>
+                <button type="button" onclick="execEditorCmd('justifyCenter')" class="studio-chip" title="Rata Tengah">⬌</button>
+                <button type="button" onclick="execEditorCmd('justifyFull')" class="studio-chip" title="Rata Kanan-Kiri">☰</button>
+                <button type="button" onclick="toggleMobileFitZoom()" id="btn-mobile-zoom" class="studio-chip active">Zoom: Pas Layar</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="renderDocumentPaper()" class="studio-chip" title="Sinkronkan ulang kertas dari form kiri">🔄 Segarkan</button>
+                <button type="button" onclick="exportToWord()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition">⬇️ Word (.doc)</button>
+                <button type="button" onclick="triggerPrintDocument()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">🖨️ Cetak / PDF</button>
+              </div>
+            </div>
+
+            <!-- PANEL STUDIO KERTAS, HURUF, MARGIN & INPUT LOGO -->
+            <div id="page-studio-panel" class="pt-2.5 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[11px]">
+              <!-- 1. Jenis & Ukuran Kertas -->
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="font-extrabold text-emerald-800 uppercase tracking-wide text-[10px]">1. Jenis &amp; Ukuran Kertas</div>
+                <select id="ps-paper" onchange="updatePageSetup('paper', this.value, false)" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-semibold text-xs">
+                  <option value="A4">A4 (210 × 297 mm)</option>
+                  <option value="F4">F4 / Folio (215 × 330 mm)</option>
+                  <option value="LETTER">Letter / Kuarto (216 × 279 mm)</option>
+                  <option value="LEGAL">Legal (216 × 356 mm)</option>
+                  <option value="A5">A5 (148 × 210 mm)</option>
+                  <option value="CUSTOM">Ukuran Kustom (mm)</option>
+                </select>
+                <select id="ps-orientation" onchange="updatePageSetup('orientation', this.value, false)" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white text-xs">
+                  <option value="portrait">Portrait (Tegak)</option>
+                  <option value="landscape">Landscape (Mendatar)</option>
+                </select>
+                <div id="studio-custom-size" class="hidden grid grid-cols-2 gap-1.5">
+                  <div><label class="text-[10px] text-slate-500">Lebar (mm)</label><input id="ps-custom-w" type="number" min="80" max="450" value="210" oninput="updatePageSetup('customW', this.value, false)" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono" /></div>
+                  <div><label class="text-[10px] text-slate-500">Tinggi (mm)</label><input id="ps-custom-h" type="number" min="100" max="600" value="297" oninput="updatePageSetup('customH', this.value, false)" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono" /></div>
+                </div>
+              </div>
+
+              <!-- 2. Jenis Huruf, Ukuran & Spasi -->
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="font-extrabold text-emerald-800 uppercase tracking-wide text-[10px]">2. Huruf &amp; Spasi Baris</div>
+                <select id="ps-font" onchange="updatePageSetup('fontFamily', this.value, false)" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-semibold text-xs">
+                  <option value='"Bookman Old Style", Georgia, serif'>Bookman Old Style (Permendagri 1/2023)</option>
+                  <option value='Arial, Helvetica, sans-serif'>Arial</option>
+                  <option value='"Times New Roman", Times, serif'>Times New Roman</option>
+                  <option value='Calibri, "Segoe UI", sans-serif'>Calibri</option>
+                  <option value='Georgia, serif'>Georgia</option>
+                  <option value='Cambria, Georgia, serif'>Cambria</option>
+                  <option value='Verdana, Geneva, sans-serif'>Verdana</option>
+                  <option value='Tahoma, Geneva, sans-serif'>Tahoma</option>
+                </select>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div>
+                    <label class="text-[10px] text-slate-500">Ukuran (pt)</label>
+                    <input id="ps-size" type="number" step="0.5" min="8" max="16" value="11" oninput="updatePageSetup('fontSize', this.value, true)" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono" />
+                  </div>
+                  <div>
+                    <label class="text-[10px] text-slate-500">Spasi Baris</label>
+                    <select id="ps-lh" onchange="updatePageSetup('lineHeight', this.value, false)" class="w-full border border-slate-300 rounded-lg px-2 py-1 bg-white">
+                      <option value="1.0">1.0</option>
+                      <option value="1.15">1.15</option>
+                      <option value="1.25">1.25</option>
+                      <option value="1.35" selected>1.35</option>
+                      <option value="1.5">1.5</option>
+                      <option value="1.75">1.75</option>
+                      <option value="2.0">2.0</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Margin Kertas (cm) -->
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-emerald-800 uppercase tracking-wide text-[10px]">3. Margin (cm)</span>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="applyMarginPreset(2,2,2,2.5,'Standar Dinas')" class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[9px] font-bold hover:border-emerald-500">Std</button>
+                    <button type="button" onclick="applyMarginPreset(1.5,1.5,1.5,1.5,'Sempit')" class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[9px] font-bold hover:border-emerald-500">Sempit</button>
+                    <button type="button" onclick="applyMarginPreset(2.5,2.5,2.5,3,'Jilid')" class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[9px] font-bold hover:border-emerald-500">Jilid</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div><label class="text-[10px] text-slate-500">Atas</label><input id="ps-mt" type="number" step="0.1" min="0.5" max="6" value="2.0" oninput="updatePageSetup('marginTop', this.value, false)" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono" /></div>
+                  <div><label class="text-[10px] text-slate-500">Bawah</label><input id="ps-mb" type="number" step="0.1" min="0.5" max="6" value="2.0" oninput="updatePageSetup('marginBottom', this.value, false)" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono" /></div>
+                  <div><label class="text-[10px] text-slate-500">Kiri</label><input id="ps-ml" type="number" step="0.1" min="0.5" max="6" value="2.5" oninput="updatePageSetup('marginLeft', this.value, false)" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono" /></div>
+                  <div><label class="text-[10px] text-slate-500">Kanan</label><input id="ps-mr" type="number" step="0.1" min="0.5" max="6" value="2.0" oninput="updatePageSetup('marginRight', this.value, false)" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono" /></div>
+                </div>
+              </div>
+
+              <!-- 4. Input Logo Kabupaten, Logo Puskesmas & TTD -->
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="font-extrabold text-emerald-800 uppercase tracking-wide text-[10px]">4. Logo Kop &amp; Tanda Tangan</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-emerald-500">
+                    <div id="quick-logo-kab-prev" class="w-7 h-7 shrink-0 flex items-center justify-center overflow-hidden"></div>
+                    <div class="min-w-0"><span class="block font-bold text-[10px] truncate">Logo Kab</span><span class="text-[9px] text-emerald-700">Unggah</span></div>
+                    <input type="file" accept="image/*" onchange="handleLogoFileUpload(event,'kab')" class="hidden" />
+                  </label>
+                  <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-emerald-500">
+                    <div id="quick-logo-pkm-prev" class="w-7 h-7 shrink-0 flex items-center justify-center overflow-hidden"></div>
+                    <div class="min-w-0"><span class="block font-bold text-[10px] truncate">Logo PKM</span><span class="text-[9px] text-emerald-700">Unggah</span></div>
+                    <input type="file" accept="image/*" onchange="handleLogoFileUpload(event,'pkm')" class="hidden" />
+                  </label>
+                </div>
+                <div class="flex items-center gap-2 text-[10px]">
+                  <label class="flex items-center gap-1 cursor-pointer"><input id="ps-show-kab" type="checkbox" checked onchange="updatePageSetup('showLogoKab', this.checked, true)" class="accent-emerald-600" /> Kab</label>
+                  <label class="flex items-center gap-1 cursor-pointer"><input id="ps-show-pkm" type="checkbox" checked onchange="updatePageSetup('showLogoPkm', this.checked, true)" class="accent-emerald-600" /> PKM</label>
+                  <input id="ps-logo-size" type="number" min="36" max="100" value="64" title="Ukuran Logo (px)" oninput="updatePageSetup('logoSize', this.value, true)" class="w-14 border border-slate-300 rounded px-1.5 py-0.5 font-mono text-[10px]" />
+                  <select id="ps-kop-border" onchange="updatePageSetup('kopBorder', this.value, true)" title="Garis Kop" class="flex-1 border border-slate-300 rounded px-1 py-0.5 bg-white text-[10px]">
+                    <option value="double">Garis Ganda</option>
+                    <option value="thick-thin">Tebal-Tipis</option>
+                    <option value="single">Tunggal</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <select id="ps-sign-mode" onchange="updatePageSetup('signatureMode', this.value, true)" class="border border-slate-300 rounded-lg px-1.5 py-1 bg-white text-[10px] font-semibold">
+                    <option value="basah">TTD: Basah</option>
+                    <option value="tte">TTD: QR BSrE</option>
+                    <option value="scan">TTD: Scan PNG</option>
+                  </select>
+                  <select id="ps-sign-role" onchange="updatePageSetup('signatoryRole', this.value, true)" class="border border-slate-300 rounded-lg px-1.5 py-1 bg-white text-[10px] font-semibold">
+                    <option value="kapus">Kepala PKM</option>
+                    <option value="plt">Plt. Kepala</option>
+                    <option value="plh">Plh. Kepala</option>
+                    <option value="an_katu">a.n. Kasubbag TU</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bar Info Kertas Aktif -->
+            <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-900">
+              <span id="paper-info-badge" class="font-semibold truncate">A4 (210×297mm Portrait) • Bookman Old Style 11pt</span>
+              <span class="hidden sm:inline text-[10px] shrink-0">💡 Klik kertas untuk edit kalimat langsung</span>
+            </div>
+          </div>
+
+          <!-- Kanvas Kertas Pratinjau (Selalu Putih & Presisi) -->
+          <div id="paper-scroll-wrapper" class="paper-wrapper">
+            <div id="paper-scale-stage" class="paper-scale-stage">
+              <div id="printable-document" class="paper-sheet" contenteditable="true" spellcheck="false"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 2: BUKU AGENDA & 1 FOLDER GOOGLE DRIVE
+         ========================================== -->
+    <section id="view-arsip" class="hidden no-print">
+      <div class="space-y-5">
+        <div class="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">PENYIMPANAN 1 FOLDER GOOGLE DRIVE</span>
+              <span id="arsip-folder-status" class="text-xs text-slate-300 font-mono break-all">Folder: SIM_TU_PUSKESMAS_SATU_FOLDER</span>
+            </div>
+            <h3 class="font-display font-bold text-base">Pusat Arsip Naskah Dinas, Database JSON, Logo &amp; Rekap Spreadsheet</h3>
+            <p class="text-xs text-slate-300">Seluruh surat yang disimpan otomatis masuk Buku Agenda, dibuatkan file Word <code>.doc</code> (presisi ukuran kertas &amp; margin), dan direkap ke Google Sheets dalam 1 folder Drive.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+            <a id="btn-open-drive-folder" href="#" target="_blank" onclick="return handleOpenDriveFolder(event)" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition shadow-sm">📂 Buka Folder Drive</a>
+            <button type="button" onclick="fetchDriveFolderFiles()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/15 transition">🔄 Cek Isi Folder</button>
+            <button type="button" onclick="exportBackupJson()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-200 font-semibold border border-white/15 transition">⬇️ Backup .JSON</button>
+            <label class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 font-semibold border border-white/15 transition cursor-pointer">
+              ⬆️ Restore .JSON
+              <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+            <div>
+              <h2 class="font-display font-bold text-lg text-slate-900">Buku Agenda &amp; Register Naskah Dinas TU</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Klik <strong>"Buka &amp; Edit"</strong> untuk memuat kembali naskah beserta tata letak kertas, font, margin, dan isi editannya.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="search-agenda-input" oninput="renderAgendaTable()" placeholder="Cari nomor, perihal, pegawai…" class="text-xs border border-slate-300 rounded-xl px-3.5 py-2 w-full sm:w-56" />
+              <select id="filter-agenda-type" onchange="renderAgendaTable()" class="text-xs border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 font-medium w-full sm:w-auto">
+                <option value="ALL">Semua Jenis (16)</option>
+                <option value="SPT">SPT</option>
+                <option value="SPPD">SPPD</option>
+                <option value="RINCIAN_SPPD">Rincian Biaya SPPD</option>
+                <option value="KWITANSI">Kwitansi SPJ BOK</option>
+                <option value="LAPORAN_PD">Laporan Perjalanan Dinas</option>
+                <option value="SURAT_PENGANTAR">Surat Pengantar</option>
+                <option value="SK">SK</option>
+                <option value="SOP">SOP</option>
+                <option value="UNDANGAN">Undangan</option>
+                <option value="DAFTAR_HADIR">Daftar Hadir</option>
+                <option value="NOTULEN">Notulen</option>
+                <option value="SURAT_KELUAR">Surat Umum</option>
+                <option value="DISPOSISI">Disposisi</option>
+                <option value="SKMT">Surat Keterangan</option>
+                <option value="BAST">Berita Acara</option>
+                <option value="CUTI">Izin Cuti</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto mt-4">
+            <table class="w-full text-left border-collapse resp-table">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                  <th class="py-3 px-4 font-semibold">No. Agenda / Tgl</th>
+                  <th class="py-3 px-4 font-semibold">Jenis</th>
+                  <th class="py-3 px-4 font-semibold">Nomor Naskah</th>
+                  <th class="py-3 px-4 font-semibold">Perihal / Judul</th>
+                  <th class="py-3 px-4 font-semibold">Tujuan / Pelaksana</th>
+                  <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="agenda-table-body" class="divide-y divide-slate-200 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">Isi 1 Folder Google Drive Anda</h3>
+              <p class="text-xs text-slate-500">Menampilkan <code>db_simtu_puskesmas.json</code>, Spreadsheet Rekap, Logo PNG, dan seluruh arsip <code>.doc</code>.</p>
+            </div>
+            <button type="button" onclick="fetchDriveFolderFiles()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs self-start">🔄 Muat Ulang</button>
+          </div>
+          <div id="drive-files-list" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 3: PEGAWAI (SDM)
+         ========================================== -->
+    <section id="view-pegawai" class="hidden no-print">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <h2 class="font-display font-bold text-lg text-slate-900">Data Pegawai &amp; SDM UPTD Puskesmas</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Terhubung langsung ke SPT, SPPD, SK Lampiran, Daftar Hadir, SKMT, dan Formulir Cuti.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="search-pegawai-input" oninput="renderPegawaiTable()" placeholder="Cari nama, NIP, jabatan…" class="text-xs border border-slate-300 rounded-xl px-3.5 py-2 w-full sm:w-56" />
+            <button type="button" onclick="toggleBulkPegawaiBox()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-semibold text-xs">📋 Import Excel</button>
+            <button type="button" onclick="openAddPegawaiModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm">+ Tambah Pegawai</button>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3 text-xs">
+          <div class="font-bold text-emerald-900 uppercase tracking-wider text-[11px]" id="inline-pegawai-form-title">⚡ Input &amp; Edit Cepat Data Pegawai</div>
+          <input type="hidden" id="inline-peg-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+            <div class="lg:col-span-2"><label class="block font-semibold text-slate-700 mb-1">Nama Lengkap &amp; Gelar</label><input type="text" id="inline-peg-nama" placeholder="dr. Siti Rahma, M.Kes." class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white" /></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">NIP / NI PPPK</label><input type="text" id="inline-peg-nip" placeholder="19890101 201503 2 001" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-mono" /></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Pangkat / Golongan</label><input type="text" id="inline-peg-pangkat" placeholder="Penata Muda / III.a" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white" /></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Jabatan</label><input type="text" id="inline-peg-jabatan" placeholder="Bidan / Perawat / Apoteker" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white" /></div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Klaster ILP &amp; WA</label>
+              <div class="flex gap-1.5">
+                <select id="inline-peg-klaster" class="w-1/2 border border-slate-300 rounded-xl px-2 py-2 bg-white text-[11px]">
+                  <option value="Klaster 1 (Manajemen/TU)">Klaster 1 (TU)</option>
+                  <option value="Klaster 2 (Ibu & Anak)">Klaster 2 (Ibu/Anak)</option>
+                  <option value="Klaster 3 (Usia Dewasa & Lansia)">Klaster 3 (Dewasa)</option>
+                  <option value="Klaster 4 (Penanggulangan P2P & Kesling)">Klaster 4 (P2P)</option>
+                  <option value="Lintas Klaster (IGD/Farmasi/Lab)">Lintas Klaster</option>
+                </select>
+                <input type="text" id="inline-peg-wa" placeholder="0812…" class="w-1/2 border border-slate-300 rounded-xl px-2 py-2 bg-white font-mono text-[11px]" />
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="resetInlinePegawaiForm()" id="btn-cancel-inline-peg" class="hidden px-3.5 py-1.5 rounded-xl bg-white text-slate-600 border border-slate-300 font-semibold">Batal</button>
+            <button type="button" onclick="saveInlinePegawai()" id="btn-save-inline-peg" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm">+ Simpan ke Daftar Pegawai</button>
+          </div>
+        </div>
+
+        <div id="bulk-pegawai-box" class="hidden bg-amber-50/90 border border-amber-300 rounded-2xl p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <strong class="text-amber-950 block">📋 Import Masal Pegawai dari Excel / CSV</strong>
+              <span class="text-[11px] text-amber-800">Format: <code>Nama | NIP | Pangkat | Jabatan | Klaster | NoWA</code> (pemisah Tab Excel / <code>|</code> / <code>;</code>)</span>
+            </div>
+            <button type="button" onclick="toggleBulkPegawaiBox()" class="font-bold text-amber-900">✕</button>
+          </div>
+          <textarea id="bulk-pegawai-textarea" rows="4" class="w-full border border-amber-300 rounded-xl p-3 font-mono text-[11px] bg-white"></textarea>
+          <div class="flex justify-end"><button type="button" onclick="processBulkPegawaiImport()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold">⚡ Tambahkan Semua</button></div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs resp-table">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                <th class="py-3 px-3 font-semibold w-10 text-center">No</th>
+                <th class="py-3 px-4 font-semibold">Nama Lengkap &amp; Gelar</th>
+                <th class="py-3 px-4 font-semibold">NIP / NI PPPK</th>
+                <th class="py-3 px-4 font-semibold">Pangkat / Gol</th>
+                <th class="py-3 px-4 font-semibold">Jabatan &amp; Klaster ILP</th>
+                <th class="py-3 px-4 font-semibold">WhatsApp</th>
+                <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="pegawai-table-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 4: REGULASI & KODE KLASIFIKASI ARSIP
+         ========================================== -->
+    <section id="view-regulasi" class="hidden no-print">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Permendagri No. 83 Tahun 2022</span>
+          <h3 class="font-display font-bold text-base text-slate-900 mt-3 mb-2">Kode Klasifikasi Arsip Puskesmas</h3>
+          <ul class="space-y-2 text-xs">
+            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center"><div><strong class="block">000.1.2</strong><span class="text-slate-500">Perjalanan Dinas (SPPD)</span></div><button onclick="copyText('000.1.2')" class="text-emerald-700 font-bold">Salin</button></li>
+            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center"><div><strong class="block">000.1.5</strong><span class="text-slate-500">Undangan, Daftar Hadir, Notulen</span></div><button onclick="copyText('000.1.5')" class="text-emerald-700 font-bold">Salin</button></li>
+            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center"><div><strong class="block">000.2.3.2</strong><span class="text-slate-500">Berita Acara Serah Terima (BMD)</span></div><button onclick="copyText('000.2.3.2')" class="text-emerald-700 font-bold">Salin</button></li>
+            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center"><div><strong class="block">400.7.1</strong><span class="text-slate-500">Pelayanan Kesehatan / UKM / UKP / ILP</span></div><button onclick="copyText('400.7.1')" class="text-emerald-700 font-bold">Salin</button></li>
+            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center"><div><strong class="block">400.7.22</strong><span class="text-slate-500">Akreditasi &amp; Mutu Puskesmas (SK/SOP)</span></div><button onclick="copyText('400.7.22')" class="text-emerald-700 font-bold">Salin</button></li>
+            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center"><div><strong class="block">800.1.11.1</strong><span class="text-slate-500">Surat Perintah Tugas (SPT) &amp; SKMT</span></div><button onclick="copyText('800.1.11.1')" class="text-emerald-700 font-bold">Salin</button></li>
+            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center"><div><strong class="block">800.1.11.4</strong><span class="text-slate-500">Permohonan &amp; Pemberian Cuti Pegawai</span></div><button onclick="copyText('800.1.11.4')" class="text-emerald-700 font-bold">Salin</button></li>
+            <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center"><div><strong class="block">900.1.15</strong><span class="text-slate-500">SPJ BOK, Kwitansi &amp; Rincian Biaya SPPD</span></div><button onclick="copyText('900.1.15')" class="text-emerald-700 font-bold">Salin</button></li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Permendagri No. 1 Tahun 2023</span>
+          <h3 class="font-display font-bold text-base text-slate-900 mt-3 mb-2">Standar Tata Naskah Dinas Pemda</h3>
+          <div class="space-y-2.5 text-xs text-slate-700">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="block text-slate-900">Jenis &amp; Ukuran Huruf</strong>Bookman Old Style ukuran 12 pt (atau 11 pt untuk tabel/surat padat), spasi 1,15–1,5.</div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="block text-slate-900">Ukuran Kertas &amp; Margin</strong>A4 (210×297 mm) atau F4/Folio (215×330 mm); Margin standar Atas 2 cm, Bawah 2 cm, Kiri 2,5 cm, Kanan 2 cm.</div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="block text-slate-900">Kop Naskah Dinas</strong>Logo Pemerintah Kabupaten di kiri dan Logo Puskesmas di kanan dengan garis pemisah ganda.</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Konsiderans SK &amp; Akreditasi</span>
+          <h3 class="font-display font-bold text-base text-slate-900 mt-3 mb-2">Dasar Hukum Terbaru (Mengingat)</h3>
+          <ol class="list-decimal list-inside space-y-2 text-xs text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <li><strong>UU No. 17 Tahun 2023</strong> tentang Kesehatan;</li>
+            <li><strong>PP No. 28 Tahun 2024</strong> tentang Peraturan Pelaksanaan UU Kesehatan;</li>
+            <li><strong>Permenkes No. 43 Tahun 2019</strong> tentang Puskesmas;</li>
+            <li><strong>Permenkes No. 34 Tahun 2022</strong> tentang Akreditasi Puskesmas;</li>
+            <li><strong>KMK HK.01.07/MENKES/165/2023</strong> tentang Standar Akreditasi Puskesmas;</li>
+            <li><strong>KMK HK.01.07/MENKES/2015/2023</strong> tentang Petunjuk Teknis ILP;</li>
+            <li><strong>Permendagri No. 1 Tahun 2023</strong> tentang Tata Naskah Dinas Pemda.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 5: LISENSI ARRAIHAN ACADEMY & KONEKSI DRIVE
+         ========================================== -->
+    <section id="view-deploy" class="hidden no-print">
+      <div class="mb-5 bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 mb-2">LISENSI RESMI ARRAIHAN ACADEMY • 1 FOLDER DRIVE</span>
+            <h2 class="font-display font-bold text-lg">Lisensi, Aktivasi &amp; Koneksi Google Apps Script</h2>
+            <p class="text-xs text-slate-300 mt-1 max-w-3xl">Akun demo berlaku <strong>7 hari</strong> di sisi server. Setelah masa demo habis, data tetap aman &amp; dapat dicetak (hanya-baca) hingga diaktivasi menggunakan kode resmi Arraihan Academy.</p>
+          </div>
+          <span id="lic-mode-pill" class="pill self-start lg:self-center" data-mode="demo"></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <h3 class="font-display font-bold text-base text-slate-900 mb-3">🛡️ Status &amp; Aktivasi Lisensi</h3>
+            <div id="lic-detail" class="text-xs mb-4"></div>
+
+            <div class="rounded-xl p-3 mb-4 border border-slate-200 bg-slate-50">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Install ID</div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="lic-installid" class="mono install-id text-slate-900"></span>
+                <button type="button" onclick="Auth.copyInstallId()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700">Salin</button>
+                <a id="lic-wa-link" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">💬 Minta Kode via WA</a>
+              </div>
+            </div>
+
+            <div id="lic-secret-warn" class="alert alert-error mb-3 hidden">⚠️ <code>LICENSE_SECRET</code> belum diatur di Script Properties server.</div>
+            <div class="space-y-2.5">
+              <div><label class="field-label" for="lic-code-input">Kode Aktivasi / Perpanjangan</label>
+                <input id="lic-code-input" class="field mono" style="letter-spacing:.04em" placeholder="SIMTU-XXXXXX-XXXXXX-XXXXXX-XXXXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter'){Auth.activateInApp()}" /></div>
+              <div><label class="field-label" for="lic-customer">Nama Instansi (opsional)</label><input id="lic-customer" class="field" placeholder="UPTD Puskesmas …" /></div>
+              <div id="lic-admin-fields" class="space-y-2.5 hidden">
+                <div class="alert alert-ok">Aktivasi pertama: buat <b>akun Admin</b>. Akun demo otomatis dinonaktifkan.</div>
+                <input id="lic-nama" class="field" placeholder="Nama Admin" />
+                <input id="lic-username" class="field" placeholder="Username Admin (huruf kecil)" autocapitalize="none" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input id="lic-password" type="password" class="field" placeholder="Password (min. 8)" />
+                  <input id="lic-password2" type="password" class="field" placeholder="Ulangi password" />
+                </div>
+                <label class="flex items-start gap-2 text-[12px] cursor-pointer" style="color:var(--muted)"><input type="checkbox" id="lic-wipe" class="w-4 h-4 mt-0.5 accent-emerald-600" /><span>Hapus data demo — mulai dari kosong</span></label>
+              </div>
+              <div id="lic-msg" class="alert alert-error hidden" role="alert"></div>
+              <button type="button" id="lic-activate-btn" onclick="Auth.activateInApp()" class="btn btn-primary w-full">🛡️ Aktifkan / Perpanjang</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <h3 class="font-display font-bold text-base text-slate-900 mb-1">🎨 Tema Tampilan</h3>
+            <p class="text-xs text-slate-500 mb-3">Kertas naskah dinas &amp; hasil cetak selalu tetap berlatar putih bersih.</p>
+            <div class="seg" role="group">
+              <button type="button" data-theme-opt="auto" onclick="Theme.apply('auto')">Otomatis</button>
+              <button type="button" data-theme-opt="light" onclick="Theme.apply('light')">☀️ Terang</button>
+              <button type="button" data-theme-opt="dark" onclick="Theme.apply('dark')">🌙 Gelap</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+              <h3 class="font-display font-bold text-base text-slate-900">🔌 Koneksi Server &amp; 1 Folder Drive</h3>
+              <span id="deploy-conn-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Belum terhubung</span>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <div><label class="field-label" for="conn-url-input">URL Web App Google Apps Script (.../exec)</label>
+                <input id="conn-url-input" type="url" class="field mono" style="font-size:12px" placeholder="https://script.google.com/macros/s/AKfycb…/exec" /></div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="Auth.saveConnUrl()" class="btn btn-ghost">Simpan URL</button>
+                <button type="button" onclick="Auth.testConnection()" class="btn btn-primary">⚡ Uji Koneksi</button>
+              </div>
+              <div id="conn-test-result" class="alert alert-info hidden"></div>
+              <div id="setup-env-links" class="flex flex-wrap gap-2 pt-1"></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="syncWithCloudDrive('PULL')" class="btn btn-ghost">⬇️ Muat dari Drive</button>
+                <button type="button" onclick="syncWithCloudDrive('PUSH')" class="btn btn-ghost">⬆️ Simpan ke Drive</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" onclick="exportBackupJson()" class="btn btn-ghost">💾 Unduh Cadangan .JSON</button>
+                <label class="btn btn-ghost cursor-pointer">📤 Pulihkan .JSON<input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" /></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm text-xs text-slate-700 space-y-2">
+            <h3 class="font-display font-bold text-base text-slate-900">📂 Arsitektur 1 Folder Drive</h3>
+            <ul class="list-disc list-inside space-y-1 leading-relaxed">
+              <li>Seluruh berkas disimpan otomatis di satu folder tunggal: <code>SIM_TU_PUSKESMAS_SATU_FOLDER</code>.</li>
+              <li>Berisi <code>db_simtu_puskesmas.json</code>, Google Sheets Rekap Agenda &amp; Pegawai, cadangan Logo Kabupaten/Puskesmas PNG, dan seluruh dokumen <code>.doc</code>.</li>
+              <li>Dilengkapi deteksi konflik multi-perangkat (<code>rev</code>) dan pemulihan otomatis saat koneksi kembali online.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER LISENSI ARRAIHAN ACADEMY -->
+  <footer class="no-print max-w-[1640px] w-full mx-auto px-4 sm:px-6 py-4 mt-4 border-t border-slate-200/80 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+    <div class="flex items-center gap-2 text-center md:text-left">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+      <span><strong>SIM-TU UPTD Puskesmas v3.1</strong> — Otomasi Naskah Dinas, Studio Tata Letak &amp; Arsip 1 Folder Drive</span>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-2 font-semibold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm">
+      <span>Lisensi oleh <strong class="text-emerald-700">Arraihan Academy (SWK: 085279117325 / developwebapp11@gmail.com)</strong></span>
+      <a href="https://wa.me/6285279117325" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px]">Chat WA</a>
+      <a href="mailto:developwebapp11@gmail.com" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px]">Email</a>
+    </div>
+  </footer>
+
+  <!-- MODAL: PENGATURAN KOP SURAT, LOGO KABUPATEN, LOGO PUSKESMAS, SCAN TTD & PEJABAT -->
+  <div id="modal-profil-pkm" class="modal-wrap no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-800 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-base">Pengaturan Logo Kabupaten, Logo Puskesmas, Kop &amp; Pejabat</h3>
+          <p class="text-xs text-slate-300">Tersimpan otomatis di database &amp; 1 Folder Google Drive</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-profil-pkm')" class="text-slate-300 hover:text-white p-1">✕</button>
+      </div>
+      <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs max-h-[76vh] overflow-y-auto">
+        <div class="sm:col-span-2 bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="font-bold text-emerald-800 uppercase tracking-wider text-[11px]">1. Input Logo Kabupaten (Kiri), Logo Puskesmas (Kanan) &amp; Scan TTD</span>
+            <button type="button" onclick="resetLogosToDefault()" class="px-2.5 py-1 rounded-lg bg-white text-slate-600 border border-slate-200 font-semibold text-[11px]">Reset Logo Default</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-start gap-3">
+              <div id="preview-box-logokab" class="w-16 h-16 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center shrink-0 overflow-hidden p-1"></div>
+              <div class="flex-1 space-y-1.5 overflow-hidden">
+                <label class="block font-bold text-slate-800">Logo Kabupaten / Kota (Kiri)</label>
+                <input type="file" accept="image/*" onchange="handleLogoFileUpload(event, 'kab')" class="block w-full text-[11px] text-slate-600" />
+                <input type="text" id="cfg-logo-kab" placeholder="Atau tempel URL gambar…" oninput="updateLogoPreviewFromInput('kab', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-[11px]" />
+              </div>
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-start gap-3">
+              <div id="preview-box-logopkm" class="w-16 h-16 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center shrink-0 overflow-hidden p-1"></div>
+              <div class="flex-1 space-y-1.5 overflow-hidden">
+                <label class="block font-bold text-slate-800">Logo Puskesmas (Kanan)</label>
+                <input type="file" accept="image/*" onchange="handleLogoFileUpload(event, 'pkm')" class="block w-full text-[11px] text-slate-600" />
+                <input type="text" id="cfg-logo-pkm" placeholder="Atau tempel URL gambar…" oninput="updateLogoPreviewFromInput('pkm', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-[11px]" />
+              </div>
+            </div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong class="text-slate-800 block">Opsional: Unggah Scan Tanda Tangan / Stempel Transparan (.PNG)</strong>
+              <span class="text-[11px] text-slate-500">Dipakai jika memilih mode <code>TTD: Scan PNG</code> pada Studio Kertas.</span>
+            </div>
+            <input type="file" accept="image/*" onchange="handleLogoFileUpload(event, 'ttd')" class="text-[11px] text-slate-600" />
+          </div>
+        </div>
+
+        <div class="sm:col-span-2"><span class="font-bold text-emerald-700 uppercase tracking-wider text-[11px]">2. Identitas Kop Surat UPTD Puskesmas</span></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">Pemerintah Kabupaten / Kota</label><input type="text" id="cfg-pemda" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">Nama Dinas Kesehatan</label><input type="text" id="cfg-dinkes" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">Nama UPTD Puskesmas</label><input type="text" id="cfg-pkm" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" /></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">Kode Singkatan &amp; Kota/Kecamatan</label><div class="grid grid-cols-2 gap-2"><input type="text" id="cfg-kode" placeholder="PKM-MJ" class="w-full border border-slate-300 rounded-xl px-3 py-2" /><input type="text" id="cfg-kota" placeholder="Mekar Jaya" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div></div>
+        <div class="sm:col-span-2"><label class="block font-semibold text-slate-700 mb-1">Alamat Lengkap Kop Surat</label><input type="text" id="cfg-alamat" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+
+        <div class="sm:col-span-2 border-t border-slate-200 pt-3"><span class="font-bold text-emerald-700 uppercase tracking-wider text-[11px]">3. Pejabat Penandatangan</span></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">Nama Kepala Puskesmas</label><input type="text" id="cfg-kapus-nama" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">NIP &amp; Pangkat Kapus</label><div class="grid grid-cols-2 gap-2"><input type="text" id="cfg-kapus-nip" class="w-full border border-slate-300 rounded-xl px-3 py-2" /><input type="text" id="cfg-kapus-pangkat" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">Nama Kasubbag Tata Usaha</label><input type="text" id="cfg-katu-nama" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">NIP Kasubbag Tata Usaha</label><input type="text" id="cfg-katu-nip" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">Nama Bendahara BOK / Pengeluaran</label><input type="text" id="cfg-bendahara-nama" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">NIP Bendahara BOK / Pengeluaran</label><input type="text" id="cfg-bendahara-nip" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-profil-pkm')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200">Batal</button>
+        <button type="button" onclick="savePuskesmasConfig()" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Simpan &amp; Terapkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH/EDIT PEGAWAI -->
+  <div id="modal-pegawai" class="modal-wrap no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-emerald-800 text-white flex items-center justify-between">
+        <h3 id="modal-pegawai-title" class="font-display font-bold text-base">Tambah Pegawai Baru</h3>
+        <button type="button" onclick="closeModal('modal-pegawai')" class="text-emerald-200 hover:text-white">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="edit-pegawai-id" />
+        <div><label class="block font-semibold text-slate-700 mb-1">Nama Lengkap &amp; Gelar</label><input type="text" id="form-pegawai-nama" class="w-full border border-slate-300 rounded-xl px-3.5 py-2" /></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">NIP / NI PPPK</label><input type="text" id="form-pegawai-nip" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 font-mono" /></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">Pangkat / Golongan</label><input type="text" id="form-pegawai-pangkat" class="w-full border border-slate-300 rounded-xl px-3.5 py-2" /></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">Jabatan</label><input type="text" id="form-pegawai-jabatan" class="w-full border border-slate-300 rounded-xl px-3.5 py-2" /></div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Klaster ILP</label>
+          <select id="form-pegawai-klaster" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 bg-slate-50">
+            <option value="Klaster 1 (Manajemen/TU)">Klaster 1 (Manajemen / TU)</option>
+            <option value="Klaster 2 (Ibu & Anak)">Klaster 2 (Ibu &amp; Anak)</option>
+            <option value="Klaster 3 (Usia Dewasa & Lansia)">Klaster 3 (Usia Dewasa &amp; Lansia)</option>
+            <option value="Klaster 4 (Penanggulangan P2P & Kesling)">Klaster 4 (Penanggulangan P2P &amp; Kesling)</option>
+            <option value="Lintas Klaster (IGD/Farmasi/Lab)">Lintas Klaster (IGD / Farmasi / Lab)</option>
+          </select>
+        </div>
+        <div><label class="block font-semibold text-slate-700 mb-1">No. WhatsApp</label><input type="text" id="form-pegawai-wa" class="w-full border border-slate-300 rounded-xl px-3.5 py-2" /></div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-pegawai')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="button" onclick="handleSavePegawai(event)" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Simpan Pegawai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KIRIM WA / EMAIL / WORD -->
+  <div id="modal-share" class="modal-wrap no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-teal-800 text-white flex items-center justify-between">
+        <div><h3 class="font-display font-bold text-base">Kirim &amp; Ekspor Naskah Dinas</h3><p class="text-xs text-teal-100">Bagikan lewat WhatsApp, Email, atau unduh Ms. Word</p></div>
+        <button type="button" onclick="closeModal('modal-share')" class="text-teal-200 hover:text-white">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div><label class="block font-semibold text-slate-700 mb-1">Nomor WhatsApp Tujuan (Opsional)</label><input type="text" id="share-wa-number" placeholder="081234567890" class="w-full border border-slate-300 rounded-xl px-3.5 py-2" /></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">Pesan Pengantar</label><textarea id="share-message-box" rows="5" class="w-full border border-slate-300 rounded-xl p-3 text-xs"></textarea></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" onclick="sendViaWhatsApp()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Kirim WhatsApp</button>
+          <button type="button" onclick="sendViaEmail()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">Kirim Email</button>
+          <button type="button" onclick="exportToWord()" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold">Unduh .DOC</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AKUN & KELOLA PETUGAS -->
+  <div id="modal-akun" class="modal-wrap no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-800 text-white flex items-center justify-between">
+        <div><h3 class="font-display font-bold text-base">Akun &amp; Keamanan</h3><p class="text-xs text-slate-300">Ganti password dan kelola akun petugas TU</p></div>
+        <button type="button" onclick="closeModal('modal-akun')" class="text-slate-300 hover:text-white p-1">✕</button>
+      </div>
+      <div class="p-5 space-y-5 text-xs max-h-[76vh] overflow-y-auto">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm" id="akun-me"></div>
+        <div id="akun-demo-note" class="alert alert-info hidden">Akun demo tidak dapat mengganti password. Aktifkan aplikasi untuk membuat akun Admin &amp; Petugas.</div>
+        <div id="akun-pass-box" class="space-y-2.5">
+          <div class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">Ganti Password Saya</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input type="password" id="akun-old-pass" class="field" placeholder="Password lama" />
+            <input type="password" id="akun-new-pass" class="field" placeholder="Password baru (min. 8)" />
+          </div>
+          <button type="button" onclick="Accounts.changeMine()" class="btn btn-primary w-full sm:w-auto">Simpan Password Baru</button>
+        </div>
+        <div id="akun-admin-box" class="space-y-3 pt-4 border-t border-slate-200 hidden">
+          <div class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">Kelola Akun Petugas (Admin)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="new-user-nama" class="field" placeholder="Nama / Jabatan" />
+            <input type="text" id="new-user-username" class="field mono" placeholder="Username" autocapitalize="none" />
+            <input type="password" id="new-user-password" class="field" placeholder="Password (min. 8)" />
+            <select id="new-user-role" class="field"><option value="petugas">Petugas TU</option><option value="admin">Admin</option></select>
+          </div>
+          <button type="button" onclick="Accounts.add()" class="btn btn-primary w-full sm:w-auto">+ Tambah Akun</button>
+          <div id="akun-users-list" class="divide-y divide-slate-200 bg-white rounded-xl border border-slate-200 max-h-64 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-box" class="no-print fixed bottom-16 lg:bottom-5 right-5 left-5 sm:left-auto z-[65] hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 text-xs font-medium flex items-center gap-2.5 sm:max-w-sm" role="status" aria-live="polite">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-text">Berhasil disimpan</span>
+  </div>
+
+  <!-- NAVIGASI BAWAH (HP & TABLET) -->
+  <nav class="bottom-nav no-print fixed bottom-0 inset-x-0 z-40 lg:hidden grid grid-cols-5" aria-label="Menu utama">
+    <button type="button" data-tab="editor" onclick="switchMainTab('editor')" id="mob-tab-editor" class="mob-nav-btn is-active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Naskah</span>
+    </button>
+    <button type="button" data-tab="arsip" onclick="switchMainTab('arsip')" id="mob-tab-arsip" class="mob-nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8M10 12h4"/></svg><span>Agenda</span>
+    </button>
+    <button type="button" data-tab="pegawai" onclick="switchMainTab('pegawai')" id="mob-tab-pegawai" class="mob-nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14.2A6.5 6.5 0 0121.5 20"/></svg><span>Pegawai</span>
+    </button>
+    <button type="button" data-tab="regulasi" onclick="switchMainTab('regulasi')" id="mob-tab-regulasi" class="mob-nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2zM4 21V5M9 8h6M9 12h6"/></svg><span>Regulasi</span>
+    </button>
+    <button type="button" data-tab="deploy" onclick="switchMainTab('deploy')" id="mob-tab-deploy" class="mob-nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Lisensi</span><span class="tab-lic-dot hidden absolute top-1.5 right-[25%] w-2 h-2 rounded-full bg-amber-500"></span>
+    </button>
+  </nav>
+
+  <!-- SCRIPT MODULAR (URUTAN TERKONTROL) -->
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "SIM-TU UPTD Puskesmas v3.1 — Arraihan Academy",
+  "short_name": "SIM-TU PKM",
+  "description": "Sistem Otomasi Naskah Dinas, Akreditasi & Tata Usaha Puskesmas — Lisensi Arraihan Academy",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23059669'/%3E%3Cpath d='M52 28h24v24h24v24H76v24H52V76H28V52h24z' fill='white'/%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}
