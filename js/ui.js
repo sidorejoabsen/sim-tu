@@ -167,10 +167,19 @@ function triggerPrintDocument() {
   const prevZoom = isMobileFitZoom;
   isMobileFitZoom = false;
   fitPaper();
-  setTimeout(() => {
-    window.print();
+  let restored = false;
+  const restore = () => {
+    if (restored) return;
+    restored = true;
+    window.removeEventListener('afterprint', restore);
     isMobileFitZoom = prevZoom;
     setTimeout(fitPaper, 200);
+  };
+  // afterprint = andal di perangkat seluler tempat window.print() tidak memblokir eksekusi
+  window.addEventListener('afterprint', restore);
+  setTimeout(() => {
+    try { window.print(); } catch (e) { restore(); }
+    setTimeout(restore, 120000);
   }, 80);
 }
 

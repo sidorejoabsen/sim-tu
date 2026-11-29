@@ -267,7 +267,7 @@ function renderDocTypeButtons() {
       ? 'doctype-btn flex items-center gap-2 p-2 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-left transition shadow-sm'
       : 'doctype-btn flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-emerald-300 bg-white text-left transition';
     return `
-      <button type="button" onclick="selectDocType('${item.id}')" id="doctype-${item.id}" class="${cls}">
+      <button type="button" data-id="${escapeHtml(item.id)}" onclick="selectDocType(this.dataset.id)" id="doctype-${item.id}" class="${cls}">
         <div class="w-8 h-8 rounded-lg ${COLOR_MAP[item.color] || 'bg-emerald-600'} text-white flex items-center justify-center font-bold text-[10px] shrink-0">${item.badge}</div>
         <div class="overflow-hidden min-w-0">
           <div class="text-xs font-bold text-slate-900 truncate">${item.title}</div>
@@ -406,7 +406,7 @@ function renderDynamicForm() {
                 <input type="checkbox" value="${p.id}" ${(d.selectedPegawaiIds || []).includes(p.id) ? 'checked' : ''} onchange="updateSptPegawaiSelection()" class="rounded accent-emerald-600 shrink-0" />
                 <span class="truncate"><strong>${escapeHtml(p.nama)}</strong> — <span class="text-slate-500">${escapeHtml(p.jabatan)}</span></span>
               </label>
-              <button type="button" onclick="openEditPegawaiModal('${p.id}')" class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold shrink-0">Edit</button>
+              <button type="button" data-id="${escapeHtml(p.id)}" onclick="openEditPegawaiModal(this.dataset.id)" class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold shrink-0">Edit</button>
             </div>
           `).join('')}
         </div>
@@ -1083,11 +1083,11 @@ function exportToWord() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${currentDocType}_${pkmConfig.kode}_${new Date().toISOString().slice(0, 10)}.doc`;
+  a.download = `${currentDocType}_${String(pkmConfig.kode || 'PKM').replace(/[^\w.-]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.doc`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
   showToast(`✅ File Word (.doc) ${pageSetup.paper} berhasil diunduh!`);
 }
 
@@ -1142,7 +1142,6 @@ async function saveToAgenda() {
   const meta = getDocSummaryMeta();
   const newId = nextAgendaId();
   const todayIso = new Date().toISOString().slice(0, 10);
-  const currentPaperHtml = ($('printable-document') && $('printable-document').innerHTML) || '';
 
   agendaList.unshift({
     id: newId,
@@ -1153,7 +1152,7 @@ async function saveToAgenda() {
     tujuan: meta.tujuan || '-',
     snapshotData: JSON.parse(JSON.stringify(docData[currentDocType])),
     pageSetup: JSON.parse(JSON.stringify(pageSetup)),
-    savedHtml: currentPaperHtml
+    // savedHtml tidak disimpan lagi (hemat ukuran DB); naskah dibangun ulang dari snapshotData
   });
 
   if ($('badge-arsip-count')) $('badge-arsip-count').textContent = agendaList.length;
@@ -1196,10 +1195,10 @@ function renderPegawaiTable() {
       </td>
       <td data-label="WhatsApp" class="py-3 px-4 font-mono text-slate-600">${escapeHtml(p.wa)}</td>
       <td data-label="Aksi" class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
-        <button onclick="loadPegawaiToInlineForm('${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold">✏️ Edit</button>
-        <button onclick="setPegawaiAsKapus('${p.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-[11px]">Set Kapus</button>
-        <button onclick="setPegawaiAsBendahara('${p.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-[11px]">Set Bend.</button>
-        <button onclick="deletePegawai('${p.id}')" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-semibold">Hapus</button>
+        <button data-id="${escapeHtml(p.id)}" onclick="loadPegawaiToInlineForm(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold">✏️ Edit</button>
+        <button data-id="${escapeHtml(p.id)}" onclick="setPegawaiAsKapus(this.dataset.id)" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-[11px]">Set Kapus</button>
+        <button data-id="${escapeHtml(p.id)}" onclick="setPegawaiAsBendahara(this.dataset.id)" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-[11px]">Set Bend.</button>
+        <button data-id="${escapeHtml(p.id)}" onclick="deletePegawai(this.dataset.id)" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-semibold">Hapus</button>
       </td>
     </tr>
   `).join('');
@@ -1387,8 +1386,8 @@ function renderAgendaTable() {
       <td data-label="Perihal" class="py-3 px-4 max-w-md font-medium text-slate-800">${escapeHtml(item.perihal)}</td>
       <td data-label="Tujuan" class="py-3 px-4 text-slate-600">${escapeHtml(item.tujuan)}</td>
       <td data-label="Aksi" class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
-        <button onclick="loadFromAgenda('${item.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold">Buka &amp; Edit</button>
-        <button onclick="deleteAgenda('${item.id}')" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-semibold">Hapus</button>
+        <button data-id="${escapeHtml(item.id)}" onclick="loadFromAgenda(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold">Buka &amp; Edit</button>
+        <button data-id="${escapeHtml(item.id)}" onclick="deleteAgenda(this.dataset.id)" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-semibold">Hapus</button>
       </td>
     </tr>
   `).join('');
@@ -1408,7 +1407,7 @@ function loadFromAgenda(id) {
     Object.assign(docData[targetType], JSON.parse(JSON.stringify(item.snapshotData)));
   }
   selectDocType(targetType);
-  if (item.savedHtml && $('printable-document')) {
+  if (!item.snapshotData && item.savedHtml && $('printable-document')) {
     $('printable-document').innerHTML = item.savedHtml;
   }
   setMobileWorkspaceView('preview');
@@ -1431,7 +1430,7 @@ function deleteAgenda(id) {
 function exportBackupJson() {
   const backupObj = {
     exportedAt: new Date().toISOString(),
-    version: '3.1.0',
+    version: '3.2.0',
     license: 'Arraihan Academy (SWK: 085279117325 / developwebapp11@gmail.com)',
     pkmConfig, pageSetup, pegawaiList, agendaList
   };
@@ -1439,33 +1438,39 @@ function exportBackupJson() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `Backup_SIMTU_v3.1_${pkmConfig.kode}_${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `Backup_SIMTU_v3.2_${String(pkmConfig.kode || 'PKM').replace(/[^\w.-]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
   showToast('File cadangan .JSON berhasil diunduh!');
 }
 
 function importBackupJson(event) {
-  const file = event.target.files && event.target.files[0];
+  const input = event.target;
+  const file = input.files && input.files[0];
   if (!file) return;
+  if (file.size > 30 * 1024 * 1024) { showToast('File cadangan terlalu besar (maks. 30 MB).'); input.value = ''; return; }
+  if (!confirm('Memulihkan cadangan akan MENIMPA data Profil, Pegawai & Agenda saat ini.\n\nLanjutkan?')) { input.value = ''; return; }
   const reader = new FileReader();
+  reader.onerror = function () { showToast('Gagal membaca file cadangan.'); input.value = ''; };
   reader.onload = function (e) {
     try {
       const parsed = JSON.parse(e.target.result);
+      if (!parsed || typeof parsed !== 'object' || !(parsed.pkmConfig || Array.isArray(parsed.pegawaiList) || Array.isArray(parsed.agendaList))) throw new Error('bukan cadangan SIM-TU');
       if (parsed.pkmConfig) {
         const c = Object.assign({}, parsed.pkmConfig);
         SECRET_CFG_KEYS.forEach(k => delete c[k]);
         Object.assign(pkmConfig, c);
       }
-      if (parsed.pageSetup) Object.assign(pageSetup, parsed.pageSetup);
+      if (parsed.pageSetup && typeof parsed.pageSetup === 'object') Object.assign(pageSetup, parsed.pageSetup);
       if (Array.isArray(parsed.pegawaiList)) pegawaiList = parsed.pegawaiList;
       if (Array.isArray(parsed.agendaList)) agendaList = parsed.agendaList;
       refreshAllViews();
       saveToBrowserBackup();
       showToast('✅ Database berhasil dipulihkan dari .JSON!');
-    } catch (err) { showToast('Format file JSON tidak valid.'); }
+    } catch (err) { showToast('Format file JSON tidak valid atau bukan cadangan SIM-TU.'); }
+    finally { input.value = ''; }
   };
   reader.readAsText(file);
 }
@@ -1502,19 +1507,20 @@ function sendViaWhatsApp() {
   let phone = ($('share-wa-number')?.value || '').trim().replace(/[^0-9]/g, '');
   if (phone.startsWith('0')) phone = '62' + phone.slice(1);
   const msg = $('share-message-box').value;
-  window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   closeModal('modal-share');
 }
 
 function sendViaEmail() {
   const msg = $('share-message-box').value;
-  window.open(`mailto:?subject=${encodeURIComponent('Naskah Dinas ' + currentDocType + ' - ' + pkmConfig.pkm)}&body=${encodeURIComponent(msg)}`, '_blank');
+  window.open(`mailto:?subject=${encodeURIComponent('Naskah Dinas ' + currentDocType + ' - ' + pkmConfig.pkm)}&body=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   closeModal('modal-share');
 }
 
 function showToast(text) {
   const toast = $('toast-box'), txt = $('toast-text');
   if (!toast || !txt) return;
+  toast.setAttribute('role', 'status'); toast.setAttribute('aria-live', 'polite');
   txt.textContent = text;
   toast.classList.remove('hidden');
   if (window.__toastTimer) clearTimeout(window.__toastTimer);

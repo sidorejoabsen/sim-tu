@@ -359,3 +359,14 @@ html.dark .paper-wrapper { background: #1e293b; }
     padding-top: 0 !important;
   }
 }
+
+/* ===== v3.2 — Responsif seluler ===== */
+html { -webkit-text-size-adjust: 100%; }
+@media (max-width: 767px) {
+  /* 16px mencegah iOS Safari zoom otomatis saat kolom diketik */
+  .field, input.field, select.field, textarea.field { font-size: 16px; }
+  .btn { min-height: 42px; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .seg button, .tab-btn { min-height: 40px; }
+}

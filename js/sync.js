@@ -19,7 +19,11 @@ const Cloud = {
       pkmConfig: cfg,
       pageSetup: JSON.parse(JSON.stringify(pageSetup)),
       pegawaiList: pegawaiList,
-      agendaList: agendaList
+      // savedHtml (HTML kertas penuh) tidak ikut dikirim bila snapshotData ada → payload jauh lebih kecil & cepat
+      agendaList: agendaList.map(a => {
+        if (a && a.savedHtml && a.snapshotData) { const c = Object.assign({}, a); delete c.savedHtml; return c; }
+        return a;
+      })
     };
   },
   readCache() {
@@ -80,9 +84,9 @@ const Cloud = {
 
   async loadInitial() {
     showOverlay('Memuat data dari 1 Folder Google Drive…');
-    let res = null;
+    let res = null, netErr = null;
     try { res = await Api.call('loadDb', {}, { retry: true }); }
-    catch (err) { if (err instanceof ApiError) { hideOverlay(); throw err; } }
+    catch (err) { if (err instanceof ApiError) { hideOverlay(); throw err; } netErr = err; }
     const local = this.readCache();
     let source = 'default';
     if (res) {
@@ -99,7 +103,7 @@ const Cloud = {
       } else if (local && ((local.pegawaiList || []).length || (local.agendaList || []).length)) source = 'local';
       else source = this.readLegacy() ? 'legacy' : 'default';
     } else {
-      showToast('Server tidak terjangkau — memakai data cadangan di perangkat ini.');
+      showToast((netErr && netErr.fatal && netErr.message) ? netErr.message : 'Server tidak terjangkau — memakai data cadangan di perangkat ini.');
       source = local ? 'local' : 'default';
       this.setState('offline');
     }
@@ -202,7 +206,8 @@ const Cloud = {
         this.writeCache(); this.renderPanel();
       } catch (err) {
         if (err instanceof ApiError && err.code === 'LICENSE_EXPIRED') { this.readonly = true; this.setState('readonly'); showToast(err.message); Auth.refreshLicense(); }
-        else if (err instanceof ApiError && err.code !== 'AUTH_REQUIRED') { this.setState('error', err.message); showToast('Gagal menyimpan ke Drive: ' + err.message); this.scheduleRetry(); }
+        else if (err instanceof ApiError && err.code === 'AUTH_REQUIRED') { this.setState('error', 'Sesi berakhir'); }
+        else if (err instanceof ApiError) { this.setState('error', err.message); showToast('Gagal menyimpan ke Drive: ' + err.message); this.scheduleRetry(); }
         else if (!(err instanceof ApiError)) { this.setState('offline'); showToast('Tercatat di Agenda lokal. Gagal kirim ke Drive.'); this.scheduleRetry(); }
       }
     });

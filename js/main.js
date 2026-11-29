@@ -28,7 +28,21 @@
       }
     });
 
-    window.addEventListener('unhandledrejection', (e) => console.error('Unhandled:', e.reason));
+    let lastErrToast = 0;
+    const notifyUnexpected = (m) => {
+      console.error('Unexpected:', m);
+      if (Date.now() - lastErrToast > 15000 && typeof showToast === 'function') {
+        lastErrToast = Date.now();
+        showToast('Terjadi kendala tak terduga. Jika tampilan tidak normal, muat ulang halaman.');
+      }
+    };
+    window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.name === 'AbortError') return; notifyUnexpected(e.reason); });
+    window.addEventListener('error', (e) => { if (e && /ResizeObserver/.test(e.message || '')) return; notifyUnexpected(e && e.message); });
+    // Service Worker: aplikasi tetap bisa dibuka saat sinyal buruk/offline (jaringan diutamakan, cache sebagai cadangan)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      const regSw = () => navigator.serviceWorker.register('./sw.js').catch(() => {});
+      if (document.readyState === 'complete') regSw(); else window.addEventListener('load', regSw);
+    }
     setTimeout(() => { if (!window.tailwind) { const n = $('css-warn'); if (n) n.classList.remove('hidden'); } }, 4500);
     Auth.boot();
   }
