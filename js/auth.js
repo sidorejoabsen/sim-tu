@@ -77,7 +77,11 @@ const Auth = {
       }
       if (url) {
         html += '<div class="mt-2 pt-2 border-t border-rose-300/40 text-[10.5px] break-all opacity-90">' +
+<<<<<<< HEAD
           '<b>URL Aktif (' + (cached && cached === url ? 'dari cache browser' : 'dari js/config.js') + '):</b><br><span class="mono">' + _authEsc(url) + '</span>' +
+=======
+          '<b>URL Aktif (' + (cached ? 'dari cache browser' : 'dari js/config.js') + '):</b><br><span class="mono">' + _authEsc(url) + '</span>' +
+>>>>>>> 696662e82d5d0c3e59b7843c1237be998ed8faeb
           '<div class="mt-2 flex flex-wrap gap-2">' +
           (pingHref ? '<a href="' + _authEsc(pingHref) + '" target="_blank" rel="noopener" class="underline font-bold">🔗 Uji Server (?action=ping)</a>' : '') +
           '<button type="button" onclick="Auth.resetCacheAndRetry()" class="underline font-bold">🧹 Reset Cache URL &amp; Token</button>' +

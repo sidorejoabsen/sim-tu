@@ -31,6 +31,7 @@ const Api = {
 
   getCachedUrl() { return String(Store.get('simtu_gas_url') || '').trim(); },
   getConfigUrl() { return String((window.SIMTU_CONFIG && window.SIMTU_CONFIG.GAS_URL) || '').trim(); },
+<<<<<<< HEAD
   // URL cache hanya dipakai bila config.js tidak berubah sejak URL itu disimpan → ganti URL di config.js langsung berlaku
   getUrl() {
     const cached = this.getCachedUrl(), cfg = this.getConfigUrl();
@@ -40,6 +41,12 @@ const Api = {
   setUrl(u) { Store.set('simtu_gas_url', String(u || '').trim()); Store.set('simtu_gas_url_cfg', this.getConfigUrl()); },
   resetUrl() { Store.del('simtu_gas_url'); Store.del('simtu_gas_url_cfg'); Store.del('simtu_token', true); Store.del('simtu_token'); this.token = ''; },
   isValidUrl(u) { return /^https:\/\/script\.google\.com\/(macros\/s\/[\w-]+|a\/macros\/[^/]+\/s\/[\w-]+|a\/[^/]+\/macros\/s\/[\w-]+)\/exec\/?$/.test(String(u || '').trim()); },
+=======
+  getUrl() { return this.getCachedUrl() || this.getConfigUrl(); },
+  setUrl(u) { Store.set('simtu_gas_url', String(u || '').trim()); },
+  resetUrl() { Store.del('simtu_gas_url'); Store.del('simtu_token', true); Store.del('simtu_token'); this.token = ''; },
+  isValidUrl(u) { return /^https:\/\/script\.google\.com\/(macros\/s\/[\w-]+|a\/[^/]+\/macros\/s\/[\w-]+)\/exec\/?$/.test(String(u || '').trim()); },
+>>>>>>> 696662e82d5d0c3e59b7843c1237be998ed8faeb
 
   /**
    * Panggil endpoint Google Apps Script.
@@ -64,7 +71,11 @@ const Api = {
 
     const body = JSON.stringify(Object.assign({ action: action, token: this.token || '' }, data || {}));
     const attempts = opts.attempts || (opts.retry ? 2 : 1);
+<<<<<<< HEAD
     const timeoutMs = opts.timeout || (this.TIMEOUTS && this.TIMEOUTS[action]) || 25000;
+=======
+    const timeoutMs = opts.timeout || 25000;
+>>>>>>> 696662e82d5d0c3e59b7843c1237be998ed8faeb
     let lastErr = null;
 
     for (let i = 0; i < attempts; i++) {
